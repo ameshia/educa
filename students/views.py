@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 
 # Create your views here.
 from django.urls import reverse_lazy
@@ -13,7 +13,7 @@ from courses.models import Course
 from django.views.generic.detail import DetailView
 
 
-class StudentCourseDetailView(DetailView):
+class StudentCourseDetailView(LoginRequiredMixin, DetailView):
     model = Course
     template_name = 'students/course/detail.html'
 
@@ -28,11 +28,10 @@ class StudentCourseDetailView(DetailView):
         course = self.get_object()
         if 'module_id' in self.kwargs:
             # get current module
-            context['module'] = course.modules.get(
-                                    id=self.kwargs['module_id'])
+            context['module'] = get_object_or_404(course.modules, id=self.kwargs['module_id'])
         else:
             # get first module
-            context['module'] = course.modules.all()[0]
+            context['module'] = course.modules.first()
         return context
 
 
