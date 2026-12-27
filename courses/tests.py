@@ -229,3 +229,37 @@ class VideoLessonTests(TestCase):
         Content.objects.create(module=self.module, item=item)
         self.client.force_login(self.student)
         self.assertNotContains(self.client.get(self.lesson_url), "Foreign video")
+
+
+
+class DemoSeedTests(TestCase):
+    def test_requires_explicit_confirmation(self):
+        from django.core.management import call_command, CommandError
+        with self.assertRaises(CommandError):
+            call_command("seed_demo")
+        self.assertFalse(Course.objects.exists())
+
+    def test_rejects_non_demo_database(self):
+        from django.core.management import call_command, CommandError
+        with self.assertRaises(CommandError):
+            call_command("seed_demo", fictional=True)
+        self.assertFalse(Course.objects.exists())
+
+    def test_seed_and_refuse_overwrite(self):
+        from django.core.management import call_command, CommandError
+        from unittest.mock import patch
+        with patch("courses.management.commands.seed_demo.require_demo_database"):
+            call_command("seed_demo", fictional=True)
+            course = Course.objects.get(slug="demo-planning")
+            learner = get_user_model().objects.get(username="demo-learner")
+            self.assertFalse(learner.has_usable_password())
+            self.assertFalse(course.owner.has_usable_password())
+            self.assertTrue(course.owner.has_perm("courses.add_course"))
+            self.assertEqual(course.modules.count(), 2)
+            self.assertEqual(Content.objects.filter(module__course=course).count(), 3)
+            self.client.force_login(learner)
+            self.assertContains(self.client.get(reverse("student_course_detail",
+                args=[course.pk])), "Identify your priorities")
+            with self.assertRaises(CommandError):
+                call_command("seed_demo", fictional=True)
+            self.assertEqual(Course.objects.count(), 1)
