@@ -3,6 +3,7 @@ from . import views
 
 
 urlpatterns = [
+    path('media/<int:content_id>/', views.LessonMediaView.as_view(), name='lesson_media'),
     path('mine/',
          views.ManageCourseListView.as_view(),
          name='manage_course_list'),
