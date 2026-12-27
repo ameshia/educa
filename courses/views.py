@@ -9,7 +9,8 @@ from django.views.generic.base import TemplateResponseMixin, View
 from django.forms.models import modelform_factory
 from django.apps import apps
 import json
-from django.http import JsonResponse, Http404
+from django.http import JsonResponse, Http404, FileResponse
+from django.db.models import Q
 from django.db import transaction
 from django.contrib.contenttypes.models import ContentType
 from .models import Course
@@ -208,6 +209,30 @@ class ModuleContentListView(LoginRequiredMixin, TemplateResponseMixin, View):
                                    course__owner=request.user)
 
         return self.render_to_response({'module': module})
+
+
+class LessonMediaView(LoginRequiredMixin, View):
+    def get(self, request, content_id):
+        allowed = Content.objects.filter(
+            Q(module__course__owner=request.user) |
+            Q(module__course__students=request.user),
+            content_type__app_label='courses',
+            content_type__model__in=['file', 'image'],
+        ).distinct()
+        content = get_object_or_404(allowed, pk=content_id)
+        item = content.item
+        if item is None or item.owner_id != content.module.course.owner_id or not item.file:
+            raise Http404
+        try:
+            stream = item.file.open('rb')
+        except (OSError, ValueError):
+            raise Http404
+        response = FileResponse(stream, as_attachment=True,
+                                filename=item.file.name.rsplit('/', 1)[-1],
+                                content_type='application/octet-stream')
+        response['Cache-Control'] = 'private, no-store'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
 
 
 class ScopedOrderView(LoginRequiredMixin, View):
