@@ -1,0 +1,30 @@
+name: Educa fictional development tests
+on:
+  push:
+    branches: [chatgpt/educa-modernization]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      EDUCA_SECRET_KEY: fictional-ci-only-not-for-production
+      EDUCA_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install current LTS dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Validate and run fictional tests
+        run: |
+          export EDUCA_DB_PATH="$RUNNER_TEMP/educa-test.sqlite3"
+          export EDUCA_MEDIA_ROOT="$RUNNER_TEMP/educa-media"
+          python -m django --version
+          python manage.py check
+          python manage.py migrate --noinput
+          python manage.py test --verbosity 2
