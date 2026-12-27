@@ -103,3 +103,60 @@ class CourseWorkflowTests(TestCase):
         response = self.client.get(reverse("student_course_detail", args=[self.course.pk]))
         self.assertContains(response, "&lt;script&gt;fixture()&lt;/script&gt;")
         self.assertNotContains(response, "<script>fixture()</script>")
+
+
+class MediaAccessTests(TestCase):
+    def setUp(self):
+        import tempfile
+        from django.test import override_settings
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from .models import File
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        settings = override_settings(MEDIA_ROOT=self.directory.name)
+        settings.enable()
+        self.addCleanup(settings.disable)
+        users = get_user_model().objects
+        self.teacher = users.create_user(username="media-teacher")
+        self.student = users.create_user(username="media-student")
+        self.other = users.create_user(username="media-other")
+        subject = Subject.objects.create(title="Media", slug="media")
+        self.course = Course.objects.create(owner=self.teacher, subject=subject,
+            title="Media fixture", slug="media-fixture")
+        module = Module.objects.create(course=self.course, title="Files", order=0)
+        self.item = File.objects.create(owner=self.teacher, title="Worksheet",
+            file=SimpleUploadedFile("worksheet.txt", b"fictional worksheet"))
+        content = Content.objects.create(module=module, item=self.item, order=0)
+        self.url = reverse("lesson_media", args=[content.pk])
+        self.course.students.add(self.student)
+
+    def test_anonymous_download_redirects(self):
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_unenrolled_download_rejected(self):
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_enrolled_download_is_private_attachment(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("attachment", response["Content-Disposition"])
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        self.assertEqual(b"".join(response.streaming_content), b"fictional worksheet")
+        response.close()
+
+    def test_owner_download_allowed(self):
+        self.client.force_login(self.teacher)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        response.close()
+
+    def test_revoked_enrollment_blocks_download(self):
+        self.client.force_login(self.student)
+        self.course.students.remove(self.student)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_raw_media_path_not_served(self):
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(self.item.file.url).status_code, 404)
