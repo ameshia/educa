@@ -31,14 +31,16 @@
         {% if module %}
             {% for content in module.contents.all %}
                 {% with item=content.item %}
+                  {% if item and item.owner_id == object.owner_id and content.content_type.app_label == 'courses' %}
                     <h2>{{ item.title }}</h2>
                     {% if content.content_type.model == 'file' or content.content_type.model == 'image' %}
                         <p><a href="{% url 'lesson_media' content.pk %}">Download {{ item.title }}</a></p>
                     {% elif content.content_type.model == 'video' %}
-                        <p>Video resources are not enabled in this development build.</p>
-                    {% else %}
+                        {{ item.render }}
+                    {% elif content.content_type.model == 'text' %}
                         {{ item.render }}
                     {% endif %}
+                  {% endif %}
                 {% endwith %}
             {% endfor %}
         {% else %}<p>No lessons have been published yet.</p>{% endif %}

@@ -1,2 +1,6 @@
-{% load embed_video_tags %}
-{% video item.url "small" %}
+{% if item.watch_url %}
+<p><a href="{{ item.watch_url }}" target="_blank" rel="noopener noreferrer">Watch video (opens external site)</a></p>
+<p>Video playback is provided by an external service. Educa does not load the player automatically.</p>
+{% else %}
+<p>This video link is unavailable. Ask your instructor for an updated link.</p>
+{% endif %}

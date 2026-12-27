@@ -160,3 +160,72 @@ class MediaAccessTests(TestCase):
     def test_raw_media_path_not_served(self):
         self.client.force_login(self.student)
         self.assertEqual(self.client.get(self.item.file.url).status_code, 404)
+
+
+
+class VideoLessonTests(TestCase):
+    def setUp(self):
+        from .models import Video
+        self.Video = Video
+        users = get_user_model().objects
+        self.teacher = users.create_user(username="video-teacher")
+        self.student = users.create_user(username="video-student")
+        self.other = users.create_user(username="video-other")
+        subject = Subject.objects.create(title="Video", slug="video")
+        self.course = Course.objects.create(owner=self.teacher, subject=subject,
+            title="Video fixture", slug="video-fixture")
+        self.module = Module.objects.create(course=self.course, title="Video")
+        self.course.students.add(self.student)
+        self.create_url = reverse("module_content_create", args=[self.module.pk, "video"])
+        self.lesson_url = reverse("student_course_detail", args=[self.course.pk])
+
+    def test_supported_video_saved_as_canonical_url(self):
+        self.client.force_login(self.teacher)
+        response = self.client.post(self.create_url, {"title": "Video fixture",
+            "url": "https://youtu.be/Fixture0001?si=tracking"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.Video.objects.get().url,
+                         "https://www.youtube.com/watch?v=Fixture0001")
+
+    def test_untrusted_video_links_rejected(self):
+        self.client.force_login(self.teacher)
+        for url in ("https://youtube.com.example.invalid/watch?v=Fixture0001",
+                    "http://youtu.be/Fixture0001", "https://example.invalid/video",
+                    "https://youtube.com@evil.invalid/watch?v=Fixture0001"):
+            with self.subTest(url=url):
+                response = self.client.post(self.create_url, {"title": "Invalid", "url": url})
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Enter an HTTPS")
+        self.assertFalse(self.Video.objects.exists())
+
+    def add_video(self, url):
+        item = self.Video.objects.create(owner=self.teacher, title="Fixture video", url=url)
+        Content.objects.create(module=self.module, item=item)
+        return item
+
+    def test_enrolled_student_gets_link_not_embed(self):
+        self.add_video("https://vimeo.com/123456")
+        self.client.force_login(self.student)
+        response = self.client.get(self.lesson_url)
+        self.assertContains(response, 'href="https://vimeo.com/123456"')
+        self.assertContains(response, 'rel="noopener noreferrer"')
+        self.assertNotContains(response, "<iframe")
+
+    def test_legacy_invalid_link_not_rendered(self):
+        self.add_video("https://example.invalid/watch")
+        self.client.force_login(self.student)
+        response = self.client.get(self.lesson_url)
+        self.assertContains(response, "This video link is unavailable")
+        self.assertNotContains(response, "https://example.invalid/watch")
+
+    def test_unenrolled_student_cannot_open_video_lesson(self):
+        self.add_video("https://vimeo.com/123456")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(self.lesson_url).status_code, 404)
+
+    def test_foreign_owner_video_hidden(self):
+        item = self.Video.objects.create(owner=self.other, title="Foreign video",
+                                         url="https://vimeo.com/123456")
+        Content.objects.create(module=self.module, item=item)
+        self.client.force_login(self.student)
+        self.assertNotContains(self.client.get(self.lesson_url), "Foreign video")

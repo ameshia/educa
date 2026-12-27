@@ -4,7 +4,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
 from .fields import OrderField
 from django.template.loader import render_to_string
-from django.utils.safestring import mark_safe
+from django.core.exceptions import ValidationError
+from .video_links import canonical_video_url
 
 
 class Subject(models.Model):
@@ -99,3 +100,14 @@ class Image(ItemBase):
 
 class Video(ItemBase):
     url = models.URLField()
+
+    @property
+    def watch_url(self):
+        return canonical_video_url(self.url)
+
+    def clean(self):
+        super().clean()
+        canonical = self.watch_url
+        if not canonical:
+            raise ValidationError({"url": "Enter an HTTPS YouTube watch/share link or a public Vimeo video link."})
+        self.url = canonical
