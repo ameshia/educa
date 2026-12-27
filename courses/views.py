@@ -8,7 +8,10 @@ from django.shortcuts import redirect, get_object_or_404
 from django.views.generic.base import TemplateResponseMixin, View
 from django.forms.models import modelform_factory
 from django.apps import apps
-from braces.views import JsonRequestResponseMixin
+import json
+from django.http import JsonResponse, Http404
+from django.db import transaction
+from django.contrib.contenttypes.models import ContentType
 from .models import Course
 from .models import Module, Content
 from .forms import ModuleFormSet
@@ -93,7 +96,7 @@ class CourseDeleteView(PermissionRequiredMixin,
     permission_required = 'courses.delete_course'
 
 
-class CourseModuleUpdateView(TemplateResponseMixin, View):
+class CourseModuleUpdateView(LoginRequiredMixin, TemplateResponseMixin, View):
     template_name = 'courses/manage/module/formset.html'
     course = None
 
@@ -101,6 +104,8 @@ class CourseModuleUpdateView(TemplateResponseMixin, View):
         return ModuleFormSet(instance=self.course, data=data)
 
     def dispatch(self, request, pk):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         self.course = get_object_or_404(Course,
                                         id=pk,
                                         owner=request.user)
@@ -120,7 +125,7 @@ class CourseModuleUpdateView(TemplateResponseMixin, View):
                                         'formset': formset})
 
 
-class ContentCreateUpdateView(TemplateResponseMixin, View):
+class ContentCreateUpdateView(LoginRequiredMixin, TemplateResponseMixin, View):
     module = None
     model = None
     obj = None
@@ -140,11 +145,18 @@ class ContentCreateUpdateView(TemplateResponseMixin, View):
         return Form(*args, **kwargs)
 
     def dispatch(self, request, module_id, model_name, id=None):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         self.module = get_object_or_404(Module,
                                        id=module_id,
                                        course__owner=request.user)
         self.model = self.get_model(model_name)
+        if self.model is None:
+            raise Http404('Unknown content type')
         if id:
+            get_object_or_404(Content, module=self.module,
+                              content_type=ContentType.objects.get_for_model(self.model),
+                              object_id=id)
             self.obj = get_object_or_404(self.model,
                                          id=id,
                                          owner=request.user)
@@ -175,7 +187,7 @@ class ContentCreateUpdateView(TemplateResponseMixin, View):
                                         'object': self.obj})
 
 
-class ContentDeleteView(View):
+class ContentDeleteView(LoginRequiredMixin, View):
 
     def post(self, request, id):
         content = get_object_or_404(Content,
@@ -187,7 +199,7 @@ class ContentDeleteView(View):
         return redirect('module_content_list', module.id)
 
 
-class ModuleContentListView(TemplateResponseMixin, View):
+class ModuleContentListView(LoginRequiredMixin, TemplateResponseMixin, View):
     template_name = 'courses/manage/module/content_list.html'
 
     def get(self, request, module_id):
@@ -198,22 +210,55 @@ class ModuleContentListView(TemplateResponseMixin, View):
         return self.render_to_response({'module': module})
 
 
-class ModuleOrderView(LoginRequiredMixin,
-                      JsonRequestResponseMixin,
-                      View):
+class ScopedOrderView(LoginRequiredMixin, View):
+    model = None
+    parent_field = None
+    owner_filter = None
+
     def post(self, request):
-        for id, order in self.request_json.items():
-            Module.objects.filter(id=id,
-                   course__owner=request.user).update(order=order)
-        return self.render_json_response({'saved': 'OK'})
+        if request.content_type != 'application/json' or len(request.body) > 65536:
+            return JsonResponse({'error': 'Invalid ordering payload'}, status=400)
+        try:
+            payload = json.loads(request.body)
+            if not isinstance(payload, dict) or not payload or len(payload) > 1000:
+                raise ValueError
+            order = {}
+            for key, position in payload.items():
+                if not key.isascii() or not key.isdecimal() or len(key) > 18:
+                    raise ValueError
+                pk = int(key)
+                if pk < 1 or pk in order or type(position) is not int:
+                    raise ValueError
+                order[pk] = position
+            if sorted(order.values()) != list(range(len(order))):
+                raise ValueError
+        except (ValueError, UnicodeError):
+            return JsonResponse({'error': 'Invalid ordering payload'}, status=400)
+        with transaction.atomic():
+            owned = self.model.objects.filter(**{self.owner_filter: request.user})
+            selected = list(owned.select_for_update().filter(pk__in=order))
+            if len(selected) != len(order):
+                return JsonResponse({'error': 'Items not found'}, status=404)
+            parents = {getattr(item, self.parent_field) for item in selected}
+            if len(parents) != 1:
+                return JsonResponse({'error': 'Use one course or module'}, status=400)
+            siblings = list(owned.select_for_update().filter(
+                **{self.parent_field: parents.pop()}))
+            if {item.pk for item in siblings} != set(order):
+                return JsonResponse({'error': 'Submit all items in this group'}, status=400)
+            for item in siblings:
+                item.order = order[item.pk]
+            self.model.objects.bulk_update(siblings, ['order'])
+        return JsonResponse({'saved': 'OK'})
 
 
-class ContentOrderView(LoginRequiredMixin,
-                       JsonRequestResponseMixin,
-                       View):
-    def post(self, request):
-        for id, order in self.request_json.items():
-            Content.objects.filter(id=id,
-                       module__course__owner=request.user) \
-                       .update(order=order)
-        return self.render_json_response({'saved': 'OK'})
+class ModuleOrderView(ScopedOrderView):
+    model = Module
+    parent_field = 'course_id'
+    owner_filter = 'course__owner'
+
+
+class ContentOrderView(ScopedOrderView):
+    model = Content
+    parent_field = 'module_id'
+    owner_filter = 'module__course__owner'
