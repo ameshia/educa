@@ -8,7 +8,7 @@ from django.shortcuts import redirect, get_object_or_404
 from django.views.generic.base import TemplateResponseMixin, View
 from django.forms.models import modelform_factory
 from django.apps import apps
-from braces.views import CsrfExemptMixin, JsonRequestResponseMixin
+from braces.views import JsonRequestResponseMixin
 from .models import Course
 from .models import Module, Content
 from .forms import ModuleFormSet
@@ -198,7 +198,7 @@ class ModuleContentListView(TemplateResponseMixin, View):
         return self.render_to_response({'module': module})
 
 
-class ModuleOrderView(CsrfExemptMixin,
+class ModuleOrderView(LoginRequiredMixin,
                       JsonRequestResponseMixin,
                       View):
     def post(self, request):
@@ -208,7 +208,7 @@ class ModuleOrderView(CsrfExemptMixin,
         return self.render_json_response({'saved': 'OK'})
 
 
-class ContentOrderView(CsrfExemptMixin,
+class ContentOrderView(LoginRequiredMixin,
                        JsonRequestResponseMixin,
                        View):
     def post(self, request):
