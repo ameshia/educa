@@ -59,9 +59,10 @@
 {% endblock %}
 
 {% block domready %}
+  const csrfToken = '{{ csrf_token }}';
   $('#modules').sortable({
       stop: function(event, ui) {
-          modules_order = {};
+          const modules_order = {};
           $('#modules').children().each(function(){
               // update the order field
               $(this).find('.order').text($(this).index() + 1);
@@ -70,6 +71,7 @@
           });
           $.ajax({
               type: 'POST',
+              headers: {'X-CSRFToken': csrfToken},
               url: '{% url "module_order" %}',
               contentType: 'application/json; charset=utf-8',
               dataType: 'json',
@@ -80,7 +82,7 @@
 
   $('#module-contents').sortable({
       stop: function(event, ui) {
-          contents_order = {};
+          const contents_order = {};
           $('#module-contents').children().each(function(){
               // associate the module's id with its order
               contents_order[$(this).data('id')] = $(this).index();
@@ -88,6 +90,7 @@
 
           $.ajax({
               type: 'POST',
+              headers: {'X-CSRFToken': csrfToken},
               url: '{% url "content_order" %}',
               contentType: 'application/json; charset=utf-8',
               dataType: 'json',
