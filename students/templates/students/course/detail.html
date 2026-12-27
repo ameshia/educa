@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load cache %}
+
 
 {% block title %}
     {{ object.title }}
@@ -7,7 +7,7 @@
 
 {% block content %}
     <h1>
-        {{ module.title }}
+        {% if module %}{{ module.title }}{% else %}{{ object.title }}{% endif %}
     </h1>
     <div class="contents">
         <h3>Modules</h3>
@@ -28,13 +28,13 @@
         </ul>
     </div>
     <div class="module">
-        {% cache 600 module_contents module %}
+        {% if module %}
             {% for content in module.contents.all %}
                 {% with item=content.item %}
                     <h2>{{ item.title }}</h2>
                     {{ item.render }}
                 {% endwith %}
             {% endfor %}
-        {% endcache %}
+        {% else %}<p>No lessons have been published yet.</p>{% endif %}
     </div>
 {% endblock %}
