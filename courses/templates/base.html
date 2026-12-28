@@ -1,16 +1,18 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Educa{% endblock %}</title>
   <link href="{% static "css/base.css" %}" rel="stylesheet">
 </head>
 <body>
   <div id="header">
-    <a href="/" class="logo">Educa</a>
+    <a href="/" class="logo">AD Innovation Labs <span>· Educa</span></a>
     <ul class="menu">
       {% if request.user.is_authenticated %}
+        <li><a href="{% url 'dashboard' %}">Overview</a></li>
         <li><a href="{% url 'student_course_list' %}">My learning</a></li>
         {% if perms.courses.add_course or perms.courses.change_course %}
           <li><a href="{% url 'manage_course_list' %}">Instructor courses</a></li>

@@ -8,7 +8,7 @@ body {
 }
 
 a {
-    color:#3fad37;
+    color:#315b80;
     text-decoration:none;
 }
 
@@ -49,10 +49,10 @@ h1 {
 }
 
 #header {
-    background:#4dcc43;
+    background:#416b91;
     overflow:auto;
     padding:10px 20px;
-    border-bottom:6px solid #3fad37;
+    border-bottom:6px solid #315b80;
 }
 
 #header .logo {
@@ -120,7 +120,7 @@ h1 {
 }
 
 .contents ul a:hover {
-    color:#4dcc43;
+    color:#416b91;
 }
 
 ul.content-types li {
@@ -171,7 +171,7 @@ select {
 
 input[type=submit], a.button {
     border-radius:5px;
-    background:#4dcc43;
+    background:#416b91;
     color:#fff;
     font-size:16px;
     text-transform:uppercase;
@@ -181,13 +181,13 @@ input[type=submit], a.button {
 }
 
 a.secondary-button {
-    border:3px solid #4dcc43;
+    border:3px solid #416b91;
     padding:10px 20px;
     margin:10px 0;
 }
 
 input[type=submit]:hover, a.button:hover {
-    background:#3fad37;
+    background:#315b80;
 }
 
 ul#course-modules {
@@ -226,7 +226,7 @@ ul#course-modules li:hover {
 }
 
 #module-contents input[type=submit] {
-    color:#3fad37;
+    color:#315b80;
     background:none;
     margin:-20px 0 0;
     padding:0;
@@ -257,3 +257,5 @@ ul#course-modules li:hover {
 
 #header .menu { display: flex; align-items: center; gap: 16px; }
 [data-move] { cursor: pointer; }
+
+#header .logo {font-size:20px;text-transform:none} #header .menu {flex-wrap:wrap} a:focus-visible,button:focus-visible {outline:3px solid #b88642;outline-offset:3px} .dash {max-width:1100px;margin:auto;padding:24px;box-sizing:border-box;color:#23374b} .dash-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px} .dash-card {border:1px solid #dce4ec;background:#fff;border-radius:12px;padding:20px;margin-bottom:12px} .dash-stat {font-size:30px;font-weight:600;margin:8px 0} .dash-muted {color:#52677a} .dash-actions {display:flex;gap:16px;flex-wrap:wrap} .dash h1 {background:none;padding:0;font-size:28px} .dash h2 {font-weight:600} .dash-shell {background:#f4f7fa;min-height:80vh} .dash a.button {display:inline-block;margin:8px 0;text-transform:none} @media(max-width:650px){#header .menu{float:none;clear:both;padding-top:12px}.dash{padding:14px}}

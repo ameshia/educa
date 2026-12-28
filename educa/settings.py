@@ -128,7 +128,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 
 from django.urls import reverse_lazy
-LOGIN_REDIRECT_URL = reverse_lazy('student_course_list')
+LOGIN_REDIRECT_URL = reverse_lazy('dashboard')
 
 
 MEDIA_URL = '/media/'

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Overview · Educa{% endblock %}
+{% block content %}
+<div class="dash-shell"><main class="dash">
+<h1>Welcome, {{ request.user.first_name|default:request.user.username }}</h1>
+{% if instructor %}<p class="dash-muted">Manage your learning programs.</p>{% else %}<p class="dash-muted">Small steps. Meaningful progress.</p>{% endif %}
+<div class="dash-grid"><section class="dash-card"><div>{% if instructor %}My courses{% else %}Enrolled courses{% endif %}</div><div class="dash-stat">{{ course_count }}</div></section>
+{% if instructor %}<section class="dash-card"><div>Enrolled learners</div><div class="dash-stat">{{ learner_count }}</div></section>{% endif %}
+<section class="dash-card"><div>Learning progress</div><p class="dash-muted">Tracking not yet available.</p></section></div>
+<h2>{% if instructor %}My courses{% else %}My learning{% endif %}</h2>
+{% if instructor and perms.courses.add_course %}<a class="button" href="{% url 'course_create' %}">Create new course</a>{% endif %}
+{% for course in courses %}<article class="dash-card"><h3>{{ course.title }}</h3><p class="dash-muted">{{ course.module_count }} module{{ course.module_count|pluralize }}</p><div class="dash-actions">{% if instructor %}<a href="{% url 'manage_course_list' %}">Manage course</a>{% else %}<a href="{% url 'student_course_detail' course.pk %}">Open course</a>{% endif %}</div></article>{% empty %}<p>No courses yet.</p>{% endfor %}
+{% if not instructor %}<a class="button" href="{% url 'course_list' %}">Browse courses</a>{% endif %}
+<p class="dash-muted">Assessments, cohorts, certificates and detailed progress reports are planned, not available in this build.</p>
+</main></div>
+{% endblock %}
