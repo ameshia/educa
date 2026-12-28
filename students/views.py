@@ -46,6 +46,12 @@ class StudentCourseListView(LoginRequiredMixin, ListView):
 
 
 class StudentEnrollCourseView(LoginRequiredMixin, FormView):
+    http_method_names = ['post', 'options']
+    template_name = 'students/student/enrollment_error.html'
+
+    def form_invalid(self, form):
+        return self.render_to_response(self.get_context_data(form=form), status=400)
+
     course = None
     form_class = CourseEnrollForm
 

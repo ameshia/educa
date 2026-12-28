@@ -15,7 +15,7 @@ from django.db import transaction
 from django.contrib.contenttypes.models import ContentType
 from .models import Course
 from .models import Module, Content
-from .forms import ModuleFormSet
+from .forms import ModuleFormSet, CourseForm
 from django.db.models import Count
 from .models import Subject
 from django.views.generic.detail import DetailView
@@ -68,7 +68,8 @@ class OwnerCourseMixin(OwnerMixin, LoginRequiredMixin):
 
 
 class OwnerCourseEditMixin(OwnerCourseMixin, OwnerEditMixin):
-    fields = ['subject', 'title', 'slug', 'overview']
+    fields = None
+    form_class = CourseForm
     success_url = reverse_lazy('manage_course_list')
     template_name = 'courses/manage/course/form.html'
 

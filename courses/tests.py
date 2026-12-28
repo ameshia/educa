@@ -263,3 +263,40 @@ class DemoSeedTests(TestCase):
             with self.assertRaises(CommandError):
                 call_command("seed_demo", fictional=True)
             self.assertEqual(Course.objects.count(), 1)
+
+
+class CandidateRegressionTests(TestCase):
+    setUp = CourseWorkflowTests.setUp
+    def test_instructor_navigation_and_lesson_labels(self):
+        item = Text.objects.create(owner=self.teacher, title="Readable lesson", content="Fiction")
+        Content.objects.create(module=self.a, item=item, order=0)
+        response = self.client.get(reverse("module_content_list", args=[self.a.pk]))
+        self.assertContains(response, "Readable lesson")
+        self.assertContains(response, "Instructor courses")
+        self.assertContains(response, "Move lesson up")
+        self.assertContains(response, "/static/js/order.js")
+        self.assertNotContains(response, "ajax.googleapis.com")
+        self.client.force_login(self.student)
+        self.assertNotContains(self.client.get(reverse("student_course_list")), "Instructor courses")
+
+    def test_reserved_course_slug_rejected(self):
+        response = self.client.post(reverse("course_create"), {
+            "subject": self.subject.pk, "title": "Reserved",
+            "slug": "mine", "overview": "Fixture"})
+        self.assertContains(response, "Choose a different course URL name")
+        self.assertFalse(Course.objects.filter(slug="mine").exists())
+
+    def test_invalid_enrollment_returns_safe_feedback(self):
+        self.client.force_login(self.student)
+        url = reverse("student_enroll_course")
+        response = self.client.post(url, {"course": 999999})
+        self.assertContains(response, "Browse courses", status_code=400)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertFalse(self.course.students.filter(pk=self.student.pk).exists())
+
+    def test_invalid_course_and_module_identifiers_return_404(self):
+        self.client.force_login(self.student)
+        self.course.students.add(self.student)
+        self.assertEqual(self.client.get("/students/course/not-an-id/").status_code, 404)
+        self.assertEqual(self.client.get(f"/students/course/{self.course.pk}/nope/").status_code, 404)
+        self.assertEqual(self.client.get("/course/not-an-id/edit/").status_code, 404)

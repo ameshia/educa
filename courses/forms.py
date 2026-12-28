@@ -8,3 +8,15 @@ ModuleFormSet = inlineformset_factory(Course,
                                       fields=['title', 'description'],
                                       extra=2,
                                       can_delete=True)
+
+
+class CourseForm(forms.ModelForm):
+    class Meta:
+        model = Course
+        fields = ['subject', 'title', 'slug', 'overview']
+
+    def clean_slug(self):
+        slug = self.cleaned_data['slug']
+        if slug in {'mine', 'create'}:
+            raise forms.ValidationError('Choose a different course URL name.')
+        return slug

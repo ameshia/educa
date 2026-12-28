@@ -1,0 +1,76 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 35 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: embed_video, messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, courses, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying courses.0001_initial... OK
+  Applying courses.0002_content_file_image_text_video... OK
+  Applying courses.0003_auto_20180326_0704... OK
+  Applying courses.0004_course_students... OK
+  Applying courses.0005_align_abstract_owner_fields... OK
+  Applying sessions.0001_initial...test_instructor_navigation_and_lesson_labels (courses.tests.CandidateRegressionTests.test_instructor_navigation_and_lesson_labels) ... ok
+test_invalid_course_and_module_identifiers_return_404 (courses.tests.CandidateRegressionTests.test_invalid_course_and_module_identifiers_return_404) ... ok
+test_invalid_enrollment_returns_safe_feedback (courses.tests.CandidateRegressionTests.test_invalid_enrollment_returns_safe_feedback) ... ok
+test_reserved_course_slug_rejected (courses.tests.CandidateRegressionTests.test_reserved_course_slug_rejected) ... ok
+test_catalog_and_subject_navigation (courses.tests.CourseWorkflowTests.test_catalog_and_subject_navigation) ... ok
+test_content_cannot_be_edited_through_other_module (courses.tests.CourseWorkflowTests.test_content_cannot_be_edited_through_other_module) ... ok
+test_create_lesson_enroll_and_read (courses.tests.CourseWorkflowTests.test_create_lesson_enroll_and_read) ... ok
+test_instructor_create_course (courses.tests.CourseWorkflowTests.test_instructor_create_course) ... ok
+test_learner_cannot_create_course (courses.tests.CourseWorkflowTests.test_learner_cannot_create_course) ... ok
+test_learner_text_is_escaped (courses.tests.CourseWorkflowTests.test_learner_text_is_escaped) ... ok
+test_other_user_cannot_manage_module (courses.tests.CourseWorkflowTests.test_other_user_cannot_manage_module) ... ok
+test_reorder_complete_group (courses.tests.CourseWorkflowTests.test_reorder_complete_group) ... ok
+test_reorder_duplicate_positions_rejected (courses.tests.CourseWorkflowTests.test_reorder_duplicate_positions_rejected) ... ok
+test_reorder_foreign_items_rejected_without_changes (courses.tests.CourseWorkflowTests.test_reorder_foreign_items_rejected_without_changes) ... ok
+test_reorder_incomplete_group_rejected (courses.tests.CourseWorkflowTests.test_reorder_incomplete_group_rejected) ... ok
+test_rejects_non_demo_database (courses.tests.DemoSeedTests.test_rejects_non_demo_database) ... ok
+test_requires_explicit_confirmation (courses.tests.DemoSeedTests.test_requires_explicit_confirmation) ... ok
+test_seed_and_refuse_overwrite (courses.tests.DemoSeedTests.test_seed_and_refuse_overwrite) ... ok
+test_anonymous_download_redirects (courses.tests.MediaAccessTests.test_anonymous_download_redirects) ... ok
+test_enrolled_download_is_private_attachment (courses.tests.MediaAccessTests.test_enrolled_download_is_private_attachment) ... ok
+test_owner_download_allowed (courses.tests.MediaAccessTests.test_owner_download_allowed) ... ok
+test_raw_media_path_not_served (courses.tests.MediaAccessTests.test_raw_media_path_not_served) ... ok
+test_revoked_enrollment_blocks_download (courses.tests.MediaAccessTests.test_revoked_enrollment_blocks_download) ... ok
+test_unenrolled_download_rejected (courses.tests.MediaAccessTests.test_unenrolled_download_rejected) ... ok
+test_enrolled_student_gets_link_not_embed (courses.tests.VideoLessonTests.test_enrolled_student_gets_link_not_embed) ... ok
+test_foreign_owner_video_hidden (courses.tests.VideoLessonTests.test_foreign_owner_video_hidden) ... ok
+test_legacy_invalid_link_not_rendered (courses.tests.VideoLessonTests.test_legacy_invalid_link_not_rendered) ... ok
+test_supported_video_saved_as_canonical_url (courses.tests.VideoLessonTests.test_supported_video_saved_as_canonical_url) ... ok
+test_unenrolled_student_cannot_open_video_lesson (courses.tests.VideoLessonTests.test_unenrolled_student_cannot_open_video_lesson) ... ok
+test_untrusted_video_links_rejected (courses.tests.VideoLessonTests.test_untrusted_video_links_rejected) ... ok
+test_anonymous_lesson_redirects (students.tests.LearnerIsolationTests.test_anonymous_lesson_redirects) ... ok
+test_enrolled_learner_can_open_empty_course (students.tests.LearnerIsolationTests.test_enrolled_learner_can_open_empty_course) ... ok
+test_get_does_not_logout (students.tests.LearnerIsolationTests.test_get_does_not_logout) ... ok
+test_ordering_requires_csrf (students.tests.LearnerIsolationTests.test_ordering_requires_csrf) ... ok
+test_other_learner_cannot_open_course (students.tests.LearnerIsolationTests.test_other_learner_cannot_open_course) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.393s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
+Created one fictional course, two modules, three lessons, and two demo users.
+Accounts have no usable passwords. Set local passwords using changepassword.

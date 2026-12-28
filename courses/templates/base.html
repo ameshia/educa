@@ -11,6 +11,10 @@
     <a href="/" class="logo">Educa</a>
     <ul class="menu">
       {% if request.user.is_authenticated %}
+        <li><a href="{% url 'student_course_list' %}">My learning</a></li>
+        {% if perms.courses.add_course or perms.courses.change_course %}
+          <li><a href="{% url 'manage_course_list' %}">Instructor courses</a></li>
+        {% endif %}
         <li><form method="post" action="{% url "logout" %}">{% csrf_token %}<button type="submit">Sign out</button></form></li>
       {% else %}
         <li><a href="{% url "login" %}">Sign in</a></li>
@@ -22,13 +26,6 @@
     {% endblock %}
   </div>
  
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-  <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-  <script>
-    $(document).ready(function() {
-      {% block domready %}
-      {% endblock %}
-    });
-  </script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

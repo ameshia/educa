@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Enrollment unavailable{% endblock %}
+{% block content %}
+<h1>Enrollment unavailable</h1>
+<div class="module">
+  <p>Choose an available course from the catalog and try again.</p>
+  <a href="{% url 'course_list' %}">Browse courses</a>
+</div>
+{% endblock %}
